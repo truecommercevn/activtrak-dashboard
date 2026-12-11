@@ -1,0 +1,297 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ActivTrak Productivity Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#00112A;--blue:#007DBB;--bg:#F3F6FA;--line:#DDE5EE;--mut:#5A6B7A;--ink:#14213D;--g:#12B76A;--gl:#A6E3C4;--r:#D92D20;--rl:#F4B4AE;--n:#98A2B3;--nl:#D0D5DD}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 Manrope,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#00112A,#005F9E);color:#fff;padding:18px 24px}.wrap{max-width:1500px;margin:auto;padding:0 8px}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+header h1{margin:0;font-size:21px;font-weight:800}header .sub{opacity:.85;font-size:13px;margin-top:3px}header .asof{margin-top:8px;font-size:12px;background:rgba(255,255,255,.14);display:inline-block;padding:4px 10px;border-radius:99px}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.fsbtn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}.fsbtn:hover{background:rgba(255,255,255,.26)}
+.how{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:16px 0}.how h2{margin:0 0 8px;font-size:15px}
+.how p{margin:4px 0;font-size:13px}.how .k{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:12.5px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px}
+.note{background:#F7F9FC;border-left:4px solid #98A2B3;padding:9px 12px;border-radius:6px;margin-top:10px;font-size:12.5px}
+.filters{display:grid;grid-template-columns:2fr 1.2fr 1.2fr 1.2fr;gap:10px;margin:14px 0}
+.f{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.f label{display:block;font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+input,select{width:100%;border:0;padding:4px 0;font:inherit;background:transparent;outline:0}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer;transition:.12s}.card:hover{box-shadow:0 4px 14px rgba(0,17,42,.12);transform:translateY(-1px)}.card.on{outline:2px solid var(--blue)}
+.card b{font-size:26px;display:block;line-height:1.1;color:var(--navy)}.card .small{font-size:12px;color:var(--mut)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.head{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hint{font-size:12px;color:var(--blue);font-weight:700}.small{font-size:11.5px;color:var(--mut)}
+.table{max-height:760px;overflow:auto}table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{position:sticky;top:0;background:#007DBB;color:#fff;z-index:1;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:11px 10px;text-align:left}
+th[title]{cursor:help;text-decoration:underline dotted rgba(255,255,255,.55)}
+td{padding:9px 10px;border-bottom:1px solid #EDF1F5;vertical-align:middle}.num{text-align:right;white-space:nowrap}
+tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:#EAF4FF}tbody tr.sel{background:#DCEBFA}
+.nm{font-weight:800;color:var(--navy)}tbody tr[data-i]:hover .nm{text-decoration:underline;color:var(--blue)}
+.pill{padding:3px 9px;border-radius:99px;font-weight:800;font-size:10.5px;white-space:nowrap}
+.Available{background:#E8F5EE;color:#18794E}.Partial{background:#FFEBD2;color:#B45309}.NoAct{background:#FDE8E7;color:#B42318}.Unmapped{background:#ECEFF3;color:#475467}
+.bar{display:flex;height:9px;border-radius:5px;overflow:hidden;background:#EEF1F5;min-width:110px}.bar i{display:block;height:100%}
+.legendrow{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.overlay{position:fixed;inset:0;background:rgba(0,17,42,.45);z-index:60;display:none}.overlay.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100%);background:#fff;z-index:61;box-shadow:-10px 0 40px rgba(0,17,42,.25);overflow:auto;display:none;padding:20px 22px}.drawer.on{display:block}
+.drawer h2{margin:0;font-size:20px}.drawer h3{margin:20px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.x{float:right;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-weight:800;padding:4px 10px;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.kpi b{font-size:20px;display:block;color:var(--navy)}.kpi span{font-size:11.5px;color:var(--mut)}
+.tl{position:relative;height:30px;background:#F2F4F7;border-radius:6px;overflow:hidden}.tl i{position:absolute;top:0;bottom:0}
+.tlax{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin-top:3px}
+.days{display:flex;align-items:flex-end;gap:3px;height:120px;position:relative;border-bottom:1px solid var(--line);padding-top:6px}
+.days .d{flex:1;min-width:4px;background:var(--g);border-radius:3px 3px 0 0;position:relative}.days .d.low{background:#F79009}.days .d.we{background:var(--nl)}
+.goal{position:absolute;left:0;right:0;border-top:2px dashed var(--blue);pointer-events:none}.goal span{position:absolute;right:0;top:-17px;font-size:10.5px;color:var(--blue);font-weight:800;background:#fff;padding:0 4px}
+.mt{width:100%;font-size:12px}.mt th{position:static;background:#F6F9FC;color:var(--mut);font-size:11px;padding:6px 8px;text-decoration:none}.mt td{padding:5px 8px}
+.tops{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tops table td{padding:5px 6px;font-size:12px}
+.take{background:#F7F9FC;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px}.take li{margin:3px 0}
+.empty{padding:30px 10px;text-align:center;color:var(--mut)}
+.defs{margin:16px 0}.defs summary{cursor:pointer;font-weight:800;font-size:14px;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:12px}.defs[open] summary{border-radius:12px 12px 0 0}.defs .body{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:6px 16px 14px;overflow:auto}.defs td:first-child{white-space:nowrap;font-weight:700}
+@media(max-width:1000px){.filters{grid-template-columns:1fr 1fr}.cards{grid-template-columns:repeat(2,1fr)}.tops{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><div class="wrap hdr"><div><h1>ActivTrak · Team Productivity</h1><div class="sub">How your team's computer activity splits between productive, unproductive and undefined time</div><div class="asof" id="asof"></div></div><div class="hbtns"><button id="mt" class="fsbtn" style="display:none" title="Preview what Dept Heads see"></button><button id="fs" class="fsbtn" title="Full screen">⛶ Full screen</button></div></div></header>
+<main class="wrap">
+<section class="how"><h2>How to read this page</h2>
+<p>Every person is placed in one team. The table shows the selected period. <b>Click a person</b> to see their daily pattern and monthly history.</p>
+<p><span class="k"><i class="sw" style="background:var(--g)"></i>Productive</span><span class="k"><i class="sw" style="background:var(--r)"></i>Unproductive</span><span class="k"><i class="sw" style="background:var(--n)"></i>Undefined (not classified yet)</span></p>
+<div class="note"><b>Please note:</b> this data shows <b>how the computer was used</b>, not the quality of the work. Meetings, calls, thinking, reading on paper or working on another device do not appear as productive time. Use it to start a conversation, not to judge. This page contains confidential employee data; please do not forward it. All times are Vietnam time (UTC+7).</div></section>
+<section class="filters"><div class="f"><label>Search name or email</label><input id="q" placeholder="Type to search…"></div><div class="f"><label>Period</label><select id="per"></select></div><div class="f"><label>Team</label><select id="tm"><option>All</option></select></div><div class="f"><label>Dept Head</label><select id="dp"><option>All</option></select></div></section>
+<section class="cards" id="cards"></section>
+<section class="panel"><div class="head"><div><b>Team members</b> <span class="small" id="count"></span></div><span class="hint">Click a row for the details ›</span></div><div class="table"><table><thead><tr>
+<th>Member</th><th>Team</th><th class="num" title="Weekdays (Mon–Fri) on which the person had any active computer time, out of the weekdays in the period.">Active days</th><th class="num" title="Tracked computer time (active + passive) ÷ (weekdays × 8 hours).">Work time</th><th class="num" title="Productive active hours per active day. The goal is 7.5 hours.">Productive h/day</th><th title="Share of tracked time: productive / unproductive / undefined.">Productivity mix</th><th class="num">Productive</th><th class="num">Unproductive</th><th class="num">Undefined</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<details class="defs"><summary>What do the numbers mean? (all rules in one place)</summary><div class="body"><table class="mt">
+<tr><td>Tracked time</td><td>All time ActivTrak recorded for the person (active and passive).</td></tr>
+<tr><td>Active time</td><td>Time with keyboard / mouse activity. Passive time (idle but a window open) is not counted as active.</td></tr>
+<tr><td>Active days</td><td>Weekdays (Mon–Fri) with any active time, out of the weekdays in the period.</td></tr>
+<tr><td>Work time</td><td>Tracked time ÷ (weekdays × 8 hours). A rough check of how much of a standard day the computer was in use.</td></tr>
+<tr><td>Productive h/day</td><td>Productive active hours ÷ number of active days. The goal is 7.5 hours per day.</td></tr>
+<tr><td>Productive / Unproductive / Undefined</td><td>Share of tracked time in each class. The class of each app or site is set in ActivTrak. “Undefined” means the app or site is not classified yet.</td></tr>
+<tr><td>Status</td><td><b>Available</b>: active on at least 70% of the weekdays. <b>Partial</b>: active on fewer than 70%. <b>No activity</b>: no data in the period. <b>Unmapped</b>: the person is in the logs but not in the team list.</td></tr>
+<tr><td>Needs review</td><td>No activity, or active on fewer than 70% of the weekdays, or more than 25% undefined, or more than 15% unproductive. A reason to look, not a conclusion.</td></tr>
+</table></div></details>
+</main>
+<div class="overlay" id="ov"></div><aside class="drawer" id="dr"></aside>
+<div id="gate" style="position:fixed;inset:0;background:linear-gradient(160deg,#00112A,#002855);z-index:9999;display:grid;place-items:center;font-family:Manrope,Segoe UI,Arial,sans-serif;padding:16px">
+  <div style="background:#fff;border-radius:18px;padding:28px 30px;width:min(360px,100%);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)">
+    <h2 id="gate-title" style="margin:0 0 6px;color:#00112A;font-size:20px">ActivTrak Productivity Dashboard</h2>
+    <p id="gate-msg" style="color:#5A6B7A;font-size:13.5px;margin:0 0 16px;line-height:1.45">Signing you in…</p>
+    <button id="gate-btn" style="display:none;width:100%;background:#007DBB;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit">Sign in with Microsoft</button>
+    <a id="gate-tab" target="_blank" rel="noopener" style="display:none;margin-top:12px;font-size:12.5px;color:#007DBB;font-weight:700">Open in a new tab</a>
+  </div>
+</div>
+
+<script type="text/plain" id="app-js">
+const $ = x => document.getElementById(x);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const GOAL_H = 7.5, STD_H = 8;
+const hrs = s => (s / 3600);
+const f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+const pct = x => Math.round(x * 100) + '%';
+const hhmm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const dOf = s => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const iso = d => d.toISOString().slice(0, 10);
+const isWk = s => { const w = dOf(s).getUTCDay(); return w >= 1 && w <= 5; };
+const nice = s => dOf(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+let mode = MODE;                       // 'full' or 'summary'
+const full = () => mode === 'full' && typeof SEG !== 'undefined';
+
+// ---- index data per person ----
+const byUser = USERS.map(() => ({}));
+DAYS.forEach(r => { byUser[r[0]][r[1]] = r; });
+const segBy = {}, appBy = {}, siteBy = {};
+if (typeof SEG !== 'undefined') {
+  SEG.forEach(r => { (segBy[r[0] + '|' + r[1]] = segBy[r[0] + '|' + r[1]] || []).push(r); });
+  APPS.forEach(r => { (appBy[r[0]] = appBy[r[0]] || []).push(r); });
+  SITES.forEach(r => { (siteBy[r[0]] = siteBy[r[0]] || []).push(r); });
+}
+const LAST = META.to, FIRST = META.from;
+$('asof').textContent = 'Data ' + nice(FIRST) + ' – ' + nice(LAST) + ' · refreshed ' + META.updated;
+
+// ---- period ----
+const addDays = (s, n) => { const d = dOf(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+const PERIODS = [['7', 'Last 7 days'], ['14', 'Last 14 days'], ['30', 'Last 30 days'], ['all', 'All data']];
+(() => { const months = [...new Set(DAYS.map(r => r[1].slice(0, 7)))].sort().reverse();
+  months.forEach(m => PERIODS.push(['m:' + m, MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4)]));
+  $('per').innerHTML = PERIODS.map(p => `<option value="${p[0]}">${p[1]}</option>`).join(''); $('per').value = 'all'; })();
+function range() {
+  const v = $('per').value;
+  if (v === 'all') return [FIRST, LAST];
+  if (v.startsWith('m:')) { const m = v.slice(2); const from = m + '-01'; const e = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)); const to = iso(e) > LAST ? LAST : iso(e); return [from < FIRST ? FIRST : from, to]; }
+  const from = addDays(LAST, -(+v - 1)); return [from < FIRST ? FIRST : from, LAST];
+}
+function datesIn(a, b) { const out = []; for (let d = a; d <= b; d = addDays(d, 1)) out.push(d); return out; }
+
+// ---- per-person stats for a range ----
+function stats(ui, a, b) {
+  const days = datesIn(a, b), wd = days.filter(isWk).length;
+  let P = 0, U = 0, N = 0, act = 0, pact = 0, ad = 0, sS = 0, sE = 0, n = 0, any = false;
+  days.forEach(d => { const r = byUser[ui][d]; if (!r) return; any = true; P += r[2]; U += r[3]; N += r[4]; act += r[5]; pact += r[6];
+    if (r[5] > 0 && isWk(d)) ad++;
+    if (r[7] != null && r[8] != null && r[5] > 0) { sS += r[7]; sE += r[8]; n++; } });
+  const tot = P + U + N, actDays = days.filter(d => byUser[ui][d] && byUser[ui][d][5] > 0).length;
+  const u = USERS[ui];
+  const s = { ui, u, wd, ad, any: any && tot > 0, P, U, N, tot, act, pact, actDays,
+    pP: tot ? P / tot : 0, pU: tot ? U / tot : 0, pN: tot ? N / tot : 0,
+    work: wd ? hrs(tot) / (wd * STD_H) : 0, perDay: actDays ? hrs(pact) / actDays : 0, actPerDay: actDays ? hrs(act) / actDays : 0,
+    avgS: n ? sS / n : null, avgE: n ? sE / n : null };
+  s.status = !s.any ? 'No activity' : u.team === 'Unmapped' ? 'Unmapped' : (wd && ad / wd < 0.7 ? 'Partial' : 'Available');
+  s.review = !s.any || s.status === 'Partial' || s.pN > 0.25 || s.pU > 0.15;
+  return s;
+}
+
+// ---- filters ----
+(() => { const t = [...new Set(USERS.map(u => u.team))].sort(); $('tm').innerHTML = '<option>All</option>' + t.map(x => `<option>${esc(x)}</option>`).join('');
+  const h = [...new Set(USERS.map(u => u.head).filter(Boolean))].sort();
+  if (h.length > 1 || CAN_TOGGLE_ON()) $('dp').innerHTML = '<option>All</option>' + h.map(x => `<option>${esc(x)}</option>`).join('') + (USERS.some(u => !u.head) ? '<option value="__none">(no Dept Head)</option>' : '');
+  else $('dp').closest('.f').style.display = 'none'; })();
+function CAN_TOGGLE_ON() { return typeof CAN_TOGGLE !== 'undefined' && CAN_TOGGLE; }
+let chip = 'all';
+const CHIPS = [['all', 'All members'], ['review', 'Needs review'], ['none', 'No activity'], ['undef', 'High undefined (>25%)'], ['unmapped', 'Unmapped']];
+
+function render() {
+  const [a, b] = range(); const q = $('q').value.trim().toLowerCase(), tm = $('tm').value, dp = $('dp').value;
+  let list = USERS.map((_, i) => stats(i, a, b)).filter(s =>
+    (tm === 'All' || s.u.team === tm) && (dp === 'All' || (dp === '__none' ? !s.u.head : s.u.head === dp)) &&
+    (!q || (s.u.name + ' ' + s.u.key).toLowerCase().includes(q)));
+  const cnt = {
+    all: list.length, review: list.filter(s => s.review).length, none: list.filter(s => !s.any).length,
+    undef: list.filter(s => s.any && s.pN > 0.25).length, unmapped: list.filter(s => s.status === 'Unmapped').length };
+  $('cards').innerHTML = CHIPS.map(c => `<div class="card ${chip === c[0] ? 'on' : ''}" data-c="${c[0]}"><b>${cnt[c[0]]}</b><span class="small">${c[1]}</span></div>`).join('');
+  document.querySelectorAll('.card').forEach(el => el.onclick = () => { chip = chip === el.dataset.c ? 'all' : el.dataset.c; render(); });
+  const pass = { all: () => true, review: s => s.review, none: s => !s.any, undef: s => s.any && s.pN > 0.25, unmapped: s => s.status === 'Unmapped' }[chip];
+  list = list.filter(pass).sort((x, y) => (y.any - x.any) || x.u.name.localeCompare(y.u.name));
+  $('count').textContent = `· ${list.length} people · ${nice(a)} – ${nice(b)}`;
+  $('rows').innerHTML = list.length ? list.map(s => {
+    const cls = s.status === 'No activity' ? 'NoAct' : s.status;
+    return `<tr data-i="${s.ui}"><td><div class="nm">${esc(s.u.name)}</div><div class="small">${esc(s.u.head ? 'Dept Head: ' + s.u.head : s.u.key)}</div></td><td>${esc(s.u.team)}</td>
+    <td class="num">${s.any ? s.ad + ' / ' + s.wd : '–'}</td><td class="num">${s.any ? pct(s.work) : '–'}</td><td class="num">${s.any ? f1(s.perDay) + ' h' : '–'}</td>
+    <td>${s.any ? `<div class="bar" title="Productive ${pct(s.pP)} · Unproductive ${pct(s.pU)} · Undefined ${pct(s.pN)}"><i style="width:${s.pP * 100}%;background:var(--g)"></i><i style="width:${s.pU * 100}%;background:var(--r)"></i><i style="width:${s.pN * 100}%;background:var(--n)"></i></div>` : ''}</td>
+    <td class="num">${s.any ? pct(s.pP) : '–'}</td><td class="num">${s.any ? pct(s.pU) : '–'}</td><td class="num">${s.any ? pct(s.pN) : '–'}</td><td><span class="pill ${cls}">${s.status}</span></td></tr>`; }).join('')
+    : '<tr><td colspan="10"><div class="empty">No one matches these filters.</div></td></tr>';
+  document.querySelectorAll('#rows tr[data-i]').forEach(tr => tr.onclick = () => openDrawer(+tr.dataset.i));
+}
+['q', 'per', 'tm', 'dp'].forEach(x => $(x).oninput = render);
+
+// ---- detail drawer ----
+let curDay = null;
+function openDrawer(ui, keepDay) {
+  const [a, b] = range(); const s = stats(ui, a, b), u = USERS[ui];
+  const days = datesIn(a, b);
+  const take = [];
+  if (!s.any) take.push('No activity was recorded in this period.');
+  else {
+    take.push(`Active on <b>${s.ad} of ${s.wd}</b> weekdays, on average <b>${f1(s.actPerDay)} h</b> of active time per active day.`);
+    take.push(`<b>${pct(s.pP)}</b> of tracked time is productive; the productive active time averages <b>${f1(s.perDay)} h</b> per active day (goal ${GOAL_H} h).`);
+    if (s.pN > 0.25) take.push(`<b>${pct(s.pN)}</b> of time is undefined: some apps or sites may still need a productivity class in ActivTrak.`);
+    if (s.pU > 0.15) take.push(`Unproductive time is <b>${pct(s.pU)}</b>, above the 15% review level.`);
+    if (s.ad && s.wd && s.ad / s.wd < 0.7) take.push('Active on fewer than 70% of the weekdays; check for leave, holidays or a missing tracker.');
+  }
+  // daily productive hours
+  const mx = 10, bars = days.map(d => { const r = byUser[ui][d], h = r ? hrs(r[6]) : 0, we = !isWk(d);
+    return `<div class="d ${we ? 'we' : h < GOAL_H * .6 && r ? 'low' : ''}" style="height:${Math.min(100, h / mx * 100)}%;${r || !we ? '' : 'opacity:.5'}" title="${nice(d)} · productive active ${f1(h)} h${r ? ' · active ' + f1(hrs(r[5])) + ' h' : ' · no data'}"></div>`; }).join('');
+  // monthly history (whole data window)
+  const mm = {};
+  Object.keys(byUser[ui]).forEach(d => { const r = byUser[ui][d], k = d.slice(0, 7); const m = mm[k] = mm[k] || { P: 0, tot: 0, act: 0, pact: 0, ad: 0 };
+    m.P += r[2]; m.tot += r[2] + r[3] + r[4]; m.act += r[5]; m.pact += r[6]; if (r[5] > 0) m.ad++; });
+  const mrows = Object.keys(mm).sort().map(k => { const m = mm[k]; return `<tr><td>${MON[+k.slice(5) - 1]} ${k.slice(0, 4)}</td><td class="num">${m.ad}</td><td class="num">${m.ad ? f1(hrs(m.act) / m.ad) : '–'} h</td><td class="num">${m.ad ? f1(hrs(m.pact) / m.ad) : '–'} h</td><td class="num">${m.tot ? pct(m.P / m.tot) : '–'}</td></tr>`; }).join('');
+  let extra = '';
+  if (full()) {
+    const withSeg = days.filter(d => segBy[ui + '|' + d]);
+    if (!keepDay || !withSeg.includes(curDay)) curDay = withSeg[withSeg.length - 1] || null;
+    extra += `<h3>Timeline of one day</h3>` + (curDay ? `<select id="dsel" style="width:auto;border:1px solid var(--line);border-radius:8px;padding:5px 8px;margin-bottom:8px">${withSeg.map(d => `<option value="${d}" ${d === curDay ? 'selected' : ''}>${nice(d)}</option>`).join('')}</select>
+      <div class="tl">${(segBy[ui + '|' + curDay] || []).map(g => { const c = g[4] === 0 ? 'var(--g)' : g[4] === 1 ? 'var(--gl)' : g[4] === 2 ? 'var(--r)' : g[4] === 3 ? 'var(--rl)' : g[4] === 4 ? 'var(--n)' : 'var(--nl)';
+        return `<i style="left:${g[2] / 14.4}%;width:${Math.max(.15, (g[3] - g[2]) / 14.4)}%;background:${c}" title="${hhmm(g[2])}–${hhmm(g[3])}${g[5] >= 0 ? ' · ' + esc(APPN[g[5]]) : ''}"></i>`; }).join('')}</div>
+      <div class="tlax"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+      <div class="legendrow" style="margin-top:6px"><span><i class="sw" style="background:var(--g)"></i> Productive</span><span><i class="sw" style="background:var(--r)"></i> Unproductive</span><span><i class="sw" style="background:var(--n)"></i> Undefined</span><span>lighter shade = passive (no keyboard / mouse)</span></div>` : '<p class="small">No detailed activity in this period.</p>');
+    const top = (src, names) => { const m = {}; (src[ui] || []).filter(r => r[1] >= a && r[1] <= b).forEach(r => { const k = r[2]; const e = m[k] = m[k] || { s: 0, b: {} }; e.s += r[4]; e.b[r[3]] = (e.b[r[3]] || 0) + r[4]; });
+      return Object.keys(m).map(k => { const e = m[k], bb = +Object.keys(e.b).sort((x, y) => e.b[y] - e.b[x])[0]; return { n: names[k], s: e.s, b: bb }; }).sort((x, y) => y.s - x.s).slice(0, 10)
+        .map(e => `<tr><td><i class="sw" style="background:${['var(--g)', 'var(--r)', 'var(--n)'][e.b]}"></i> ${esc(e.n)}</td><td class="num">${f1(hrs(e.s))} h</td></tr>`).join('') || '<tr><td class="small">–</td></tr>'; };
+    extra += `<h3>Top apps and sites in this period (active time)</h3><div class="tops"><table class="mt"><tr><th colspan="2">Apps</th></tr>${top(appBy, APPN)}</table><table class="mt"><tr><th colspan="2">Websites</th></tr>${top(siteBy, SITEN)}</table></div>`;
+  } else extra = '<p class="small" style="margin-top:16px">This is the summary version: the timeline and the list of apps / websites are not shown.</p>';
+  $('dr').innerHTML = `<button class="x" id="dx">Close ✕</button><h2>${esc(u.name)}</h2><div class="small">${esc(u.team)} · ${esc(u.key)}${u.head ? ' · Dept Head: ' + esc(u.head) : ''} · ${nice(a)} – ${nice(b)}</div>
+  <div class="kpis"><div class="kpi"><b>${s.any ? f1(s.actPerDay) + ' h' : '–'}</b><span>Average active hours per active day</span></div><div class="kpi"><b>${s.any ? pct(s.pP) : '–'}</b><span>Productive share of tracked time</span></div><div class="kpi"><b>${s.ad} / ${s.wd}</b><span>Active days / weekdays</span></div>
+  <div class="kpi"><b>${s.avgS != null ? hhmm(s.avgS) : '–'}</b><span>Average first activity</span></div><div class="kpi"><b>${s.avgE != null ? hhmm(s.avgE) : '–'}</b><span>Average last activity</span></div><div class="kpi"><b>${s.avgS != null ? f1((s.avgE - s.avgS) / 60) + ' h' : '–'}</b><span>Average span of the day</span></div></div>
+  <h3>Takeaways</h3><ul class="take" style="margin:0;padding:10px 12px 10px 28px">${take.map(t => `<li>${t}</li>`).join('')}</ul>
+  <h3>Productive active hours per day</h3><div class="days"><div class="goal" style="bottom:${GOAL_H / mx * 100}%"><span>Goal ${GOAL_H} h</span></div>${bars}</div>
+  <div class="tlax"><span>${nice(a)}</span><span>grey = weekend · orange = under 60% of the goal</span><span>${nice(b)}</span></div>
+  ${extra}
+  <h3>Monthly history</h3><table class="mt"><tr><th>Month</th><th class="num">Active days</th><th class="num">Active h / day</th><th class="num">Productive h / day</th><th class="num">Productive share</th></tr>${mrows}</table>`;
+  $('ov').classList.add('on'); $('dr').classList.add('on');
+  $('dx').onclick = closeDrawer;
+  if ($('dsel')) $('dsel').onchange = e => { curDay = e.target.value; openDrawer(ui, true); };
+  $('dr').dataset.ui = ui;
+}
+function closeDrawer() { $('ov').classList.remove('on'); $('dr').classList.remove('on'); delete $('dr').dataset.ui; }
+$('ov').onclick = closeDrawer; document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+// master only: preview the summary version that Dept Heads may get
+if (CAN_TOGGLE_ON()) {
+  const lab = () => $('mt').textContent = mode === 'full' ? 'View: full detail  ⇄  show summary version' : 'View: summary version  ⇄  show full detail';
+  $('mt').style.display = ''; lab();
+  $('mt').onclick = () => { mode = mode === 'full' ? 'summary' : 'full'; lab(); closeDrawer(); render(); };
+}
+// full screen: works when opened directly; inside a SharePoint embed it needs allowfullscreen on the iframe, otherwise it opens in a new tab
+$('fs').onclick = () => {
+  if (document.fullscreenElement) { document.exitFullscreen(); return; }
+  const el = document.documentElement;
+  (el.requestFullscreen ? el.requestFullscreen() : Promise.reject()).catch(() => window.open(location.href.split('#')[0], '_blank'));
+};
+document.addEventListener('fullscreenchange', () => { $('fs').textContent = document.fullscreenElement ? '✕ Exit full screen' : '⛶ Full screen'; });
+render();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const msg = (t, btn) => { $('gate-msg').textContent = t; $('gate-btn').style.display = btn ? 'block' : 'none'; };
+  // the sign-in popup lands back on this page: MSAL reads the result in the opener, nothing to do here
+  if (window.opener && window.opener !== window && /[#?&](code|error)=/.test(location.hash + location.search)) { msg('Signing you in…'); return; }
+  const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();   // true inside a SharePoint Embed
+  const usePopup = framed || /[?&]popup=1/.test(location.search);
+  $('gate-tab').href = location.origin + '/'; if (framed) $('gate-tab').style.display = 'inline-block';
+
+  let cfg;
+  try { cfg = await (await fetch('/auth-config.json', { cache: 'no-store' })).json(); } catch (e) { msg('Could not load the sign-in settings. Please reload.'); return; }
+  const app = new msal.PublicClientApplication({
+    auth: { clientId: cfg.clientId, authority: 'https://login.microsoftonline.com/' + cfg.tenantId, redirectUri: location.origin },
+    cache: { cacheLocation: 'sessionStorage' }
+  });
+  const scopes = ['openid', 'profile', 'email'];
+
+  async function load(idToken) {
+    msg('Loading your dashboard…');
+    const r = await fetch('/api/data' + location.search, { headers: { 'X-User-Token': idToken }, cache: 'no-store' });
+    if (r.status === 401) throw new Error('auth');
+    if (r.status === 403) { msg('You are signed in but not set up for this dashboard yet. Please contact VN People Team.'); return; }
+    if (!r.ok) { msg('Could not load the data. Please reload.'); return; }
+    const p = await r.json();
+    const s = document.createElement('script');
+    s.textContent = Object.keys(p).map(k => 'const ' + k + ' = ' + JSON.stringify(p[k]) + ';\n').join('') + $('app-js').textContent;
+    document.body.appendChild(s);
+    $('gate').remove();
+  }
+  async function silentToken() {
+    const acc = app.getAllAccounts()[0];
+    if (acc) { try { return (await app.acquireTokenSilent({ scopes, account: acc })).idToken; } catch (e) {} }
+    try { return (await app.ssoSilent({ scopes })).idToken; } catch (e) { return null; }
+  }
+  async function popupLogin() {
+    try { return (await app.loginPopup({ scopes, prompt: 'select_account' })).idToken; }
+    catch (e) { msg('The sign-in window was blocked or closed. Please try again, or use "Open in a new tab".', true); return null; }
+  }
+  try {
+    if (!usePopup) {                                    // opened directly in a browser tab -> redirect flow
+      const red = await app.handleRedirectPromise();
+      const tok = (red && red.idToken) || await silentToken();
+      if (!tok) { msg('Redirecting to Microsoft sign-in…'); await app.loginRedirect({ scopes }); return; }
+      await load(tok); return;
+    }
+    msg('Signing you in…');                             // inside SharePoint (iframe) -> silent, else popup button
+    const tok = await silentToken();
+    if (tok) { try { await load(tok); return; } catch (e) {} }
+    msg('Please sign in with your Microsoft account to see your dashboard.', true);
+    $('gate-btn').onclick = async () => { const t = await popupLogin(); if (t) { try { await load(t); } catch (e) { msg('Sign-in failed. Please reload and try again.', true); } } };
+  } catch (e) { msg('Could not sign you in. Please reload.', true); $('gate-btn').onclick = () => location.reload(); }
+})();
+</script>
+</html>
